@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 학사편입 일정 캘린더</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Malgun Gothic", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  padding: 24px;
+  background:
+    radial-gradient(circle at top left, rgba(99,102,241,.28), transparent 35%),
+    radial-gradient(circle at bottom right, rgba(20,184,166,.2), transparent 35%),
+    linear-gradient(135deg,#f8fafc,#eef2ff);
+  color: #1e293b;
+}
+
+.app {
+  max-width: 1200px;
+  margin: auto;
+}
+
+.header,
+.search-card,
+.result-card,
+.calendar-card {
+  background: rgba(255,255,255,.9);
+  backdrop-filter: blur(18px);
+  border-radius: 26px;
+  padding: 22px;
+  box-shadow: 0 18px 38px rgba(15,23,42,.08);
+  margin-bottom: 22px;
+}
+
+.header {
+  color: white;
+  background: linear-gradient(135deg,#0f172a,#312e81);
+}
+
+.header h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.header p {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.search-card {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+}
+
+input {
+  padding: 15px 16px;
+  border: none;
+  border-radius: 16px;
+  font-size: 15px;
+  background: #f8fafc;
+  box-shadow: inset 0 0 0 1px #e2e8f0;
+}
+
+input:focus {
+  outline: none;
+  background: white;
+  box-shadow:
+    0 0 0 4px rgba(99,102,241,.16),
+    inset 0 0 0 1px #6366f1;
+}
+
+button,
+.link-btn {
+  border: none;
+  border-radius: 16px;
+  padding: 15px 20px;
+  font-weight: 900;
+  cursor: pointer;
+  color: white;
+  background: linear-gradient(135deg,#6366f1,#8b5cf6);
+  box-shadow: 0 12px 24px rgba(99,102,241,.32);
+  transition: .18s;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+
+button:hover,
+.link-btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.05);
+}
+
+button:active,
+.link-btn:active {
+  transform: scale(.95);
+}
+
+.nav-btn {
+  background: linear-gradient(135deg,#0f172a,#334155);
+}
+
+.gray-btn {
+  background: linear-gradient(135deg,#64748b,#475569);
+}
+
+.result-title {
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 12px;
+}
+
+.status {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+  margin-bottom: 12px;
+}
+
+.status.ok {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status.wait {
+  background: #fee2e2;
+  color: #be123c;
+}
+
+.status.info {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.result-text {
+  white-space: pre-line;
+  line-height: 1.7;
+  font-size: 14px;
+  color: #475569;
+  margin-bottom: 14px;
+}
+
+.calendar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.calendar-title {
+  flex: 1;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.week,
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+}
+
+.week {
+  margin-bottom: 10px;
+}
+
+.week div {
+  text-align: center;
+  padding: 12px;
+  border-radius: 14px;
+  color: white;
+  background: #1e293b;
+  font-weight: 900;
+}
+
+.day {
+  min-height: 130px;
+  padding: 12px;
+  border-radius: 20px;
+  background: white;
+  box-shadow:
+    0 8px 18px rgba(15,23,42,.05),
+    inset 0 0 0 1px #e2e8f0;
+  transition: .2s;
+}
+
+.day:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 18px 34px rgba(99,102,241,.18),
+    inset 0 0 0 2px #818cf8;
+}
+
+.empty {
+  background: transparent;
+  box-shadow: none;
+}
+
+.date {
+  font-weight: 900;
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.exam {
+  margin-top: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#6366f1,#8b5cf6);
+  color: white;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 8px 15px rgba(99,102,241,.28);
+}
+
+.summary-item {
+  padding: 14px;
+  border-radius: 16px;
+  background: #f8fafc;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  box-shadow: inset 0 0 0 1px #e2e8f0;
+}
+
+.summary-item a {
+  color: #4f46e5;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.notice {
+  margin-top: 15px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #f8fafc;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 12px;
+  }
+
+  .search-card {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-top {
+    flex-direction: column;
+  }
+
+  button,
+  .link-btn {
+    width: 100%;
+  }
+
+  .calendar,
+  .week {
+    gap: 6px;
+  }
+
+  .week div {
+    padding: 8px 2px;
+    font-size: 12px;
+  }
+
+  .day {
+    min-height: 95px;
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .exam {
+    font-size: 10px;
+    padding: 6px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <section class="header">
+    <h1>🎓 2027 학사편입 일정 자동 캘린더</h1>
+    <p>대학교명을 입력하면 발표된 편입 일정은 달력에 자동 등록되고, 미발표 대학은 안내합니다.</p>
+  </section>
+
+  <section class="search-card">
+    <input id="schoolInput" type="text" placeholder="예: 동국대학교, 서울대학교, 건국대학교">
+    <button id="searchBtn">대학교 일정 조회</button>
+    <button id="allBtn" class="gray-btn">전체 발표 일정 보기</button>
+  </section>
+
+  <section class="result-card">
+    <div class="result-title" id="resultTitle">전체 발표 일정이 달력에 표시됩니다.</div>
+    <div id="statusBadge" class="status info">전체 보기</div>
+    <div class="result-text" id="resultText">편입일정이 등록된 대학은 아래 달력에 자동으로 표시됩니다.</div>
+    <a id="officialLink" class="link-btn" href="#" target="_blank" style="display:none;">공식 입학처 바로가기</a>
+
+    <div class="notice">
+      ※ 실제 최종 일정은 각 대학 입학처 모집요강이 기준입니다.<br>
+      ※ 일정이 아직 안 나온 대학은 “아직 미발표”로 표시됩니다.<br>
+      ※ 새 일정이 나오면 코드의 <b>transferDatabase</b>에 추가하면 자동으로 목록과 달력에 반영됩니다.
+    </div>
+  </section>
+
+  <section class="calendar-card">
+    <div class="calendar-top">
+      <button class="nav-btn" id="prevBtn">◀ 이전달</button>
+      <div class="calendar-title" id="calendarTitle"></div>
+      <button class="nav-btn" id="nextBtn">다음달 ▶</button>
+    </div>
+
+    <div class="week">
+      <div>일</div>
+      <div>월</div>
+      <div>화</div>
+      <div>수</div>
+      <div>목</div>
+      <div>금</div>
+      <div>토</div>
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+  </section>
+
+  <section class="result-card">
+    <div class="result-title">📌 편입일정 발표된 대학교</div>
+    <div id="publishedList"></div>
+  </section>
+
+</div>
+
+<script>
+const transferDatabase = [
+  {
+    names: ["동국대학교", "동국대"],
+    officialName: "동국대학교",
+    status: "published",
+    officialUrl: "https://ipsi.dongguk.edu/admission/html/transfer/noticeView.asp?BOARD_IDX=37117",
+    message: "2027학년도 편입학 기본계획이 공지되었습니다. 최종 모집요강은 추후 확인이 필요합니다.",
+    schedules: [
+      { title: "동국대 원서접수 예정", date: "2026-12-01", type: "예정" },
+      { title: "동국대 필답고사 예정", date: "2027-01-01", type: "예정" },
+      { title: "동국대 합격자 발표 예정", date: "2027-02-01", type: "예정" }
+    ]
+  },
+  {
+    names: ["서울대학교", "서울대"],
+    officialName: "서울대학교",
+    status: "published",
+    officialUrl: "https://admission.snu.ac.kr/transfer/notice",
+    message: "2027학년도 학사편입 관련 공지가 등록된 대학입니다. 세부 전형 일정은 최종 모집요강 확인이 필요합니다.",
+    schedules: [
+      { title: "서울대 학사편입 공지", date: "2026-05-14", type: "공지" }
+    ]
+  },
+  {
+    names: ["덕성여자대학교", "덕성여대"],
+    officialName: "덕성여자대학교",
+    status: "published",
+    officialUrl: "https://enter.duksung.ac.kr/",
+    message: "2027학년도 약학대학 편입학 전형방법 변경 안내가 공지된 대학입니다.",
+    schedules: [
+      { title: "덕성여대 편입 변경 공지", date: "2026-03-31", type: "공지" }
+    ]
+  },
+  {
+    names: ["건국대학교", "건국대"],
+    officialName: "건국대학교",
+    status: "notYet",
+    officialUrl: "https://enter.konkuk.ac.kr/",
+    message: "2027학년도 학사편입 최종 일정은 아직 등록되지 않았습니다.",
+    schedules: []
+  },
+  {
+    names: ["홍익대학교", "홍익대"],
+    officialName: "홍익대학교",
+    status: "notYet",
+    officialUrl: "https://www.hongik.ac.kr/kr/admission/recruitment-transfer.do",
+    message: "2027학년도 학사편입 최종 일정은 아직 등록되지 않았습니다.",
+    schedules: []
+  },
+  {
+    names: ["국민대학교", "국민대"],
+    officialName: "국민대학교",
+    status: "notYet",
+    officialUrl: "https://admission.kookmin.ac.kr/",
+    message: "2027학년도 학사편입 최종 일정은 아직 등록되지 않았습니다.",
+    schedules: []
+  },
+  {
+    names: ["세종대학교", "세종대"],
+    officialName: "세종대학교",
+    status: "notYet",
+    officialUrl: "https://ipsi.sejong.ac.kr/",
+    message: "2027학년도 학사편입 최종 일정은 아직 등록되지 않았습니다.",
+    schedules: []
+  }
+];
+
+let calendarSchedules = [];
+let currentYear = 2026;
+let currentMonth = 11;
+
+const schoolInput = document.getElementById("schoolInput");
+const searchBtn = document.getElementById("searchBtn");
+const allBtn = document.getElementById("allBtn");
+
+const resultTitle = document.getElementById("resultTitle");
+const resultText = document.getElementById("resultText");
+const statusBadge = document.getElementById("statusBadge");
+const officialLink = document.getElementById("officialLink");
+
+const calendar = document.getElementById("calendar");
+const calendarTitle = document.getElementById("calendarTitle");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const publishedList = document.getElementById("publishedList");
+
+function normalize(text) {
+  return text.replace(/\s/g, "").toLowerCase();
+}
+
+function getAllPublishedSchedules() {
+  const result = [];
+
+  transferDatabase.forEach(function(school) {
+    school.schedules.forEach(function(item) {
+      result.push({
+        schoolName: school.officialName,
+        title: item.title,
+        date: item.date,
+        type: item.type
+      });
+    });
+  });
+
+  return result;
+}
+
+function renderPublishedList() {
+  publishedList.innerHTML = "";
+
+  const publishedSchools = transferDatabase.filter(function(school) {
+    return school.schedules.length > 0;
+  });
+
+  if (publishedSchools.length === 0) {
+    publishedList.innerHTML = '<div class="summary-item">아직 편입일정이 발표된 대학이 없습니다.</div>';
+    return;
+  }
+
+  publishedSchools.forEach(function(school) {
+    const item = document.createElement("div");
+    item.className = "summary-item";
+
+    let scheduleText = "";
+
+    school.schedules.forEach(function(schedule) {
+      scheduleText += "• " + schedule.date + " - " + schedule.title + " (" + schedule.type + ")<br>";
+    });
+
+    item.innerHTML =
+      "<b>" + school.officialName + "</b><br>" +
+      school.message + "<br><br>" +
+      scheduleText +
+      '<a href="' + school.officialUrl + '" target="_blank">공식 입학처 확인</a>';
+
+    publishedList.appendChild(item);
+  });
+}
+
+function showAllSchedules() {
+  calendarSchedules = getAllPublishedSchedules();
+
+  resultTitle.textContent = "전체 발표 일정";
+  statusBadge.textContent = "전체 보기";
+  statusBadge.className = "status info";
+  resultText.textContent = "편입일정이 등록된 모든 대학의 일정이 달력에 표시됩니다.";
+  officialLink.style.display = "none";
+
+  schoolInput.value = "";
+
+  if (calendarSchedules.length > 0) {
+    const firstDate = new Date(calendarSchedules[0].date);
+    currentYear = firstDate.getFullYear();
+    currentMonth = firstDate.getMonth();
+  } else {
+    currentYear = 2026;
+    currentMonth = 11;
+  }
+
+  renderCalendar();
+  renderPublishedList();
+}
+
+function searchSchool() {
+  const keyword = schoolInput.value.trim();
+
+  if (!keyword) {
+    showAllSchedules();
+    return;
+  }
+
+  const school = transferDatabase.find(function(item) {
+    return item.names.some(function(name) {
+      return normalize(name) === normalize(keyword);
+    });
+  });
+
+  if (!school) {
+    calendarSchedules = [];
+
+    resultTitle.textContent = "검색 결과 없음";
+    statusBadge.textContent = "데이터 없음";
+    statusBadge.className = "status wait";
+    resultText.textContent = "'" + keyword + "' 대학은 현재 데이터베이스에 없습니다.";
+    officialLink.style.display = "none";
+
+    renderCalendar();
+    renderPublishedList();
+    return;
+  }
+
+  resultTitle.textContent = school.officialName + " 학사편입 일정";
+  resultText.textContent = school.message;
+  officialLink.href = school.officialUrl;
+  officialLink.style.display = "inline-block";
+
+  if (school.schedules.length === 0) {
+    calendarSchedules = [];
+
+    statusBadge.textContent = "아직 미발표";
+    statusBadge.className = "status wait";
+  } else {
+    calendarSchedules = school.schedules.map(function(item) {
+      return {
+        schoolName: school.officialName,
+        title: item.title,
+        date: item.date,
+        type: item.type
+      };
+    });
+
+    statusBadge.textContent = "일정 등록됨";
+    statusBadge.className = "status ok";
+
+    const firstDate = new Date(calendarSchedules[0].date);
+    currentYear = firstDate.getFullYear();
+    currentMonth = firstDate.getMonth();
+  }
+
+  renderCalendar();
+  renderPublishedList();
+}
+
+function renderCalendar() {
+  calendar.innerHTML = "";
+  calendarTitle.textContent = currentYear + "년 " + (currentMonth + 1) + "월 학사편입 일정";
+
+  const firstDate = new Date(currentYear, currentMonth, 1);
+  const lastDate = new Date(currentYear, currentMonth + 1, 0);
+
+  const firstDay = firstDate.getDay();
+  const lastDay = lastDate.getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement("div");
+    empty.className = "day empty";
+    calendar.appendChild(empty);
+  }
+
+  for (let day = 1; day <= lastDay; day++) {
+    const dayBox = document.createElement("div");
+    dayBox.className = "day";
+
+    const dateBox = document.createElement("div");
+    dateBox.className = "date";
+    dateBox.textContent = day;
+    dayBox.appendChild(dateBox);
+
+    calendarSchedules.forEach(function(item) {
+      const date = new Date(item.date);
+
+      if (
+        date.getFullYear() === currentYear &&
+        date.getMonth() === currentMonth &&
+        date.getDate() === day
+      ) {
+        const exam = document.createElement("div");
+        exam.className = "exam";
+        exam.textContent = item.schoolName + " - " + item.title + " (" + item.type + ")";
+        dayBox.appendChild(exam);
+      }
+    });
+
+    calendar.appendChild(dayBox);
+  }
+}
+
+prevBtn.addEventListener("click", function() {
+  currentMonth--;
+
+  if (currentMonth < 0) {
+    currentMonth = 11;
+    currentYear--;
+  }
+
+  renderCalendar();
+});
+
+nextBtn.addEventListener("click", function() {
+  currentMonth++;
+
+  if (currentMonth > 11) {
+    currentMonth = 0;
+    currentYear++;
+  }
+
+  renderCalendar();
+});
+
+searchBtn.addEventListener("click", searchSchool);
+allBtn.addEventListener("click", showAllSchedules);
+
+schoolInput.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    searchSchool();
+  }
+});
+
+showAllSchedules();
+</script>
+</body>
+</html>
